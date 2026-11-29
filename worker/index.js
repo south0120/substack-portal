@@ -1582,6 +1582,10 @@ async function getAdminOverview(url, request, env) {
   const toParam = url.searchParams.get("to");
   const includeAudio = ["1", "true"].includes((url.searchParams.get("includeAudio") || "").toLowerCase());
   const audioWhere = includeAudio ? "1 = 1" : "is_audio = 0";
+  // 発行物の絞り込み: ?writer=A&writer=B（名前に「,」が入りうるので繰り返しパラメータ）。未指定=全発行物。
+  const writerFilter = [...new Set(url.searchParams.getAll("writer").map((v) => v.trim()).filter(Boolean))];
+  if (writerFilter.length > 100) return jsonResponse({ error: "too_many_writers" }, 400, "no-store");
+  const writerWhere = writerFilter.length ? ` AND writer IN (${writerFilter.map(() => "?").join(",")})` : "";
   const validDate = (value) => {
     if (!value) return true;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -1604,12 +1608,13 @@ async function getAdminOverview(url, request, env) {
   const hasRange = Boolean(fromParam || toParam);
   const resolvedFrom = fromParam || (hasRange ? dateRange?.oldestJst || null : null);
   const resolvedTo = toParam || (hasRange ? dateRange?.newestJst || null : null);
-  const rangeWhere = hasRange
+  const rangeWhere = (hasRange
     ? `${audioWhere} AND published IS NOT NULL AND date(datetime(published, '+9 hours')) BETWEEN ? AND ?`
-    : audioWhere;
-  const rangeBindings = hasRange
-    ? [resolvedFrom || "0001-01-01", resolvedTo || "9999-12-31"]
-    : [];
+    : audioWhere) + writerWhere;
+  const rangeBindings = [
+    ...(hasRange ? [resolvedFrom || "0001-01-01", resolvedTo || "9999-12-31"] : []),
+    ...writerFilter,
+  ];
   const prepareRange = (sql) => {
     const statement = env.DB.prepare(sql);
     return rangeBindings.length ? statement.bind(...rangeBindings) : statement;
@@ -1694,6 +1699,7 @@ async function getAdminOverview(url, request, env) {
     totals: { articles: totalA?.n || 0, writers: totalW?.n || 0 },
     rangeTotals: { articles: rangeTotal?.articles || 0, writers: rangeTotal?.writers || 0 },
     range: { from: resolvedFrom, to: resolvedTo },
+    selectedWriters: writerFilter,
     dateRange: { oldest: dateRange?.oldest || null, newest: dateRange?.newest || null },
     byCategory: (byCatArticles.results || []).map((r) => ({ category: r.category, articles: r.n, writers: r.writer_n || 0 })),
     byHour: hours,

@@ -59,6 +59,28 @@
   .cat-list .ct{color:var(--sub);font-size:.74rem;white-space:nowrap}
   .muted{color:var(--sub);font-size:.78rem}
   @media(max-width:720px){.range-filter .current{width:100%;margin-left:0}}
+  /* 発行物の絞り込み */
+  .writer-filter .wf-title{font-size:.78rem;font-weight:700;color:var(--sub)}
+  .wf-pick{position:relative;flex:1 1 240px;min-width:0;max-width:360px}
+  .wf-pick input{width:100%;padding:7px 10px;font-size:.85rem}
+  .wf-pick input:focus{outline:none;border-color:var(--brand)}
+  .wf-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(80,60,30,.12);max-height:280px;overflow:auto}
+  .wf-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 9px;border-radius:7px;font-size:.82rem;cursor:pointer}
+  .wf-list li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wf-list li .ct{color:var(--sub);font-size:.72rem;flex:none;font-variant-numeric:tabular-nums}
+  .wf-list li.on{background:var(--brand-soft)}
+  .wf-list li.more,.wf-list li.none{color:var(--sub);cursor:default;font-size:.74rem}
+  .wf-chips{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+  .wf-chips:empty{display:none}
+  .wf-chip{display:inline-flex;align-items:center;gap:2px;max-width:100%;background:var(--brand-soft);color:#9A410F;border-radius:999px;padding:3px 4px 3px 11px;font-size:.78rem;font-weight:700}
+  .wf-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .range-filter .wf-chip button{background:none;border:0;color:inherit;padding:3px 7px;border-radius:999px;font-size:.95rem;line-height:1;flex:none}
+  .range-filter .wf-chip button:hover{background:rgba(154,65,15,.14)}
+  .dist-single{text-align:center;padding:22px 8px 26px}
+  .dist-single .nm{font-weight:700;font-size:.85rem;overflow-wrap:anywhere}
+  .dist-single .num{font-size:clamp(2.6rem,9vw,4rem);font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums;color:#7b5ea7}
+  .dist-single .num small{font-size:.9rem;color:var(--sub);font-weight:700;margin-left:4px}
+  @media(max-width:720px){.wf-pick{flex-basis:100%;max-width:none}}
   .admin-tabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
   .admin-tab{display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-weight:700;font-size:.85rem;cursor:pointer}
   .admin-tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
@@ -157,6 +179,17 @@
     <span class="current" id="rangeLabel">全期間</span>
   </div>
 
+  <div class="range-filter writer-filter" id="writerFilter">
+    <span class="wf-title">発行物で絞り込み</span>
+    <div class="wf-pick">
+      <input type="search" id="wfSearch" placeholder="発行物名で検索して追加" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="wfList" aria-label="発行物名で検索して追加">
+      <ul id="wfList" class="wf-list" role="listbox" hidden></ul>
+    </div>
+    <button type="button" id="wfClear" hidden>すべて解除</button>
+    <span class="current" id="wfLabel">全発行物</span>
+    <div class="wf-chips" id="wfChips"></div>
+  </div>
+
   <div class="kpis" id="kpis"></div>
 
   <div class="panel" id="accessPanel">
@@ -189,8 +222,13 @@
       <canvas id="writersDayChart" height="160"></canvas>
     </div>
     <div class="panel" id="distributionPanel" style="display:none">
-      <h2>発行物ごとの記事数分布（選択期間）</h2>
+      <h2 id="distributionTitle">発行物ごとの記事数分布（選択期間）</h2>
       <canvas id="distributionChart" height="160"></canvas>
+      <div id="distributionSingle" class="dist-single" hidden>
+        <div class="nm" id="distSingleName"></div>
+        <div class="num"><span id="distSingleNum">-</span><small>件</small></div>
+        <div class="muted">選択期間の記事数</div>
+      </div>
     </div>
   </div>
 
@@ -325,6 +363,8 @@ const TKEY = "fyl_admin_token";
 let DATA = { overview:null, writers:null, trend:null };
 let RANGE = { from:null, to:null };
 let excludeAudio = true;
+let WSEL = [];            // 絞り込み中の発行物名（空=全発行物）。期間フィルターとは独立に保つ
+let overviewSeq = 0;      // 連打時に古い応答で上書きしないための通し番号
 
 function token(){ return localStorage.getItem(TKEY) || ""; }
 function authHeaders(){ return { "Authorization": "Bearer " + token() }; }
@@ -603,12 +643,23 @@ function renderOverview(o){
   renderCatList(o);
   renderSummary(o);
   const distribution = Array.isArray(o.articleCountDistribution) ? o.articleCountDistribution : null;
-  document.getElementById("distributionPanel").style.display = distribution ? "block" : "none";
-  if(distribution){
+  // 絞り込みが効いた応答かは API の selectedWriters で見る（未対応の Worker だと全体の数字のまま返る）
+  const applied = Array.isArray(o.selectedWriters) ? o.selectedWriters : null;
+  const single = !!(applied && applied.length===1 && o.rangeTotals);
+  document.getElementById("distributionPanel").style.display = (distribution||single) ? "block" : "none";
+  document.getElementById("distributionTitle").textContent = single ? "選んだ発行物の記事数（選択期間）" : "発行物ごとの記事数分布（選択期間）";
+  document.getElementById("distributionChart").style.display = single ? "none" : "";
+  document.getElementById("distributionSingle").hidden = !single;
+  if(single){
+    if(charts.distributionChart){ charts.distributionChart.destroy(); delete charts.distributionChart; }
+    document.getElementById("distSingleName").textContent = applied[0];
+    document.getElementById("distSingleNum").textContent = fmt(o.rangeTotals.articles);
+  }else if(distribution){
     bar("distributionChart", distribution.map(d=>d.bucket), distribution.map(d=>d.writers), "#7b5ea7", "発行物数");
   }else if(charts.distributionChart){
     charts.distributionChart.destroy(); delete charts.distributionChart;
   }
+  wfRenderLabel(o);
   renderTrend();
 }
 
@@ -617,9 +668,108 @@ async function loadOverview(){
   if(RANGE.from) qs.set("from",RANGE.from);
   if(RANGE.to) qs.set("to",RANGE.to);
   if(!excludeAudio) qs.set("includeAudio","1");
+  for(const name of WSEL) qs.append("writer", name); // 名前に「,」が入りうるので繰り返しパラメータ
+  const seq = ++overviewSeq;
   const overview = await api("/api/admin/overview" + (qs.size ? "?"+qs : ""));
+  if(seq !== overviewSeq) return; // 後から出したリクエストがある＝この応答は古い
   renderOverview(overview);
 }
+
+// ===== 発行物の絞り込み（4グラフ＝overview だけに効く。発行物一覧 /api/admin/writers は候補の元なので絞らない） =====
+const WF_MAX = 50; // 候補は上位N件だけ描画（約2,800件を全部は描かない）
+let WF = { items:[], active:0 };
+function wfCandidates(q){
+  const sel = new Set(WSEL);
+  const needle = q.trim().toLowerCase();
+  const out = []; let total = 0;
+  for(const w of (DATA.writers||[])){
+    if(!w || !w.name || sel.has(w.name)) continue;
+    if(needle && !w.name.toLowerCase().includes(needle)) continue;
+    total++;
+    if(out.length < WF_MAX) out.push(w);
+  }
+  return { out, total };
+}
+function wfOpen(){
+  const input = document.getElementById("wfSearch"), list = document.getElementById("wfList");
+  const { out, total } = wfCandidates(input.value);
+  WF.items = out; WF.active = Math.min(WF.active, Math.max(0, out.length-1));
+  let html = out.map((w,i)=>`<li role="option" data-i="${i}" class="${i===WF.active?"on":""}" aria-selected="${i===WF.active}"><span class="nm">${esc(w.name)}</span><span class="ct">${fmt(w.articleCount)}件</span></li>`).join("");
+  if(!out.length) html = `<li class="none">${DATA.writers ? "該当する発行物がありません" : "読み込み中…"}</li>`;
+  else if(total > out.length) html += `<li class="more">ほか ${fmt(total-out.length)} 件（入力で絞り込めます）</li>`;
+  list.innerHTML = html; list.hidden = false;
+  input.setAttribute("aria-expanded","true");
+}
+function wfClose(){
+  document.getElementById("wfList").hidden = true;
+  document.getElementById("wfSearch").setAttribute("aria-expanded","false");
+}
+function wfRenderChips(){
+  document.getElementById("wfChips").innerHTML = WSEL.map((n,i)=>
+    `<span class="wf-chip" title="${esc(n)}"><span>${esc(n)}</span><button type="button" data-wf-remove="${i}" aria-label="${esc(n)} を外す">×</button></span>`).join("");
+  document.getElementById("wfClear").hidden = !WSEL.length;
+}
+function wfRenderLabel(o){
+  const el = document.getElementById("wfLabel");
+  if(!WSEL.length){ el.textContent = "全発行物"; return; }
+  el.textContent = (o && !Array.isArray(o.selectedWriters))
+    ? `${WSEL.length}件を選択中（APIが絞り込みに未対応のため、グラフは全発行物のままです）`
+    : `${WSEL.length}件を選択中`;
+}
+async function wfChanged(){
+  wfRenderChips(); wfRenderLabel(null);
+  await loadOverview();
+}
+function wfAdd(name){
+  if(!name || WSEL.includes(name)) return;
+  WSEL = [...WSEL, name];
+  const input = document.getElementById("wfSearch");
+  input.value = ""; WF.active = 0;
+  if(document.activeElement === input) wfOpen(); else wfClose();
+  wfChanged();
+}
+(function(){
+  const input = document.getElementById("wfSearch"), list = document.getElementById("wfList");
+  input.addEventListener("focus", ()=>{ WF.active = 0; wfOpen(); });
+  input.addEventListener("input", ()=>{ WF.active = 0; wfOpen(); });
+  input.addEventListener("blur", wfClose);
+  input.addEventListener("keydown", (e)=>{
+    if(e.isComposing) return; // 日本語変換の確定 Enter で追加しない
+    if(e.key==="ArrowDown" || e.key==="ArrowUp"){
+      e.preventDefault();
+      if(list.hidden){ wfOpen(); return; }
+      const n = WF.items.length; if(!n) return;
+      WF.active = (WF.active + (e.key==="ArrowDown"?1:n-1)) % n;
+      wfOpen();
+      const on = list.querySelector("li.on"); if(on) on.scrollIntoView({block:"nearest"});
+    }else if(e.key==="Enter"){
+      e.preventDefault();
+      if(!list.hidden && WF.items[WF.active]) wfAdd(WF.items[WF.active].name);
+    }else if(e.key==="Escape"){
+      wfClose();
+    }else if(e.key==="Backspace" && !input.value && WSEL.length){
+      WSEL = WSEL.slice(0,-1); wfOpen(); wfChanged();
+    }
+  });
+  // mousedown で止める＝入力欄のフォーカスを保ち、blur で一覧が先に閉じるのを防ぐ
+  list.addEventListener("mousedown", (e)=>e.preventDefault());
+  list.addEventListener("click", (e)=>{
+    const li = e.target.closest("li[data-i]"); if(!li) return;
+    const w = WF.items[Number(li.dataset.i)]; if(w) wfAdd(w.name);
+  });
+  list.addEventListener("mousemove", (e)=>{
+    const li = e.target.closest("li[data-i]"); if(!li) return;
+    const i = Number(li.dataset.i); if(i===WF.active) return;
+    WF.active = i;
+    list.querySelectorAll("li[data-i]").forEach(el=>el.classList.toggle("on", Number(el.dataset.i)===i));
+  });
+  document.getElementById("wfChips").addEventListener("click", (e)=>{
+    const b = e.target.closest("[data-wf-remove]"); if(!b) return;
+    WSEL = WSEL.filter((_,i)=>i!==Number(b.dataset.wfRemove));
+    wfChanged();
+  });
+  document.getElementById("wfClear").addEventListener("click", ()=>{ WSEL = []; wfChanged(); });
+})();
 async function reloadWriters(){
   const qs = new URLSearchParams();
   if(RANGE.from) qs.set("from",RANGE.from);
@@ -677,6 +827,7 @@ document.querySelectorAll("[data-csv]").forEach(btn=>btn.addEventListener("click
 async function init(){
   // トークンが無くても一度APIを試す（開放モードなら401にならず表示できる）。
   try{
+    WSEL = []; overviewSeq++; wfRenderChips();
     const [overview, writersResp] = await Promise.all([ api("/api/admin/overview"), api("/api/admin/writers") ]);
     DATA.overview = overview; DATA.writers = writersResp.writers;
     showDash();
