@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-11-27T19:48:19.718214+00:00",
+  "updated_at": "2026-12-08T21:22:50.279582+00:00",
   "model": "gemini-2.5-flash-lite",
   "rates_usd_per_mtok": {
     "input": 0.1,
     "output": 0.4
   },
   "cumulative": {
-    "input_tokens": 20833554,
-    "output_tokens": 2277024,
-    "api_calls": 4504,
-    "cost_usd": 2.9942
+    "input_tokens": 22493388,
+    "output_tokens": 2715702,
+    "api_calls": 5103,
+    "cost_usd": 3.3356
   },
   "monthly": {
     "2026-06": {
@@ -47,13 +47,19 @@
       "output_tokens": 247415,
       "api_calls": 351,
       "cost_usd": 0.2967
+    },
+    "2026-12": {
+      "input_tokens": 1659834,
+      "output_tokens": 438678,
+      "api_calls": 599,
+      "cost_usd": 0.3415
     }
   },
   "last_run": {
-    "at": "2026-11-27T19:48:19.718214+00:00",
-    "input_tokens": 73484,
-    "output_tokens": 8333,
-    "cost_usd": 0.0107,
-    "writers_classified": 340
+    "at": "2026-12-08T21:22:50.279582+00:00",
+    "input_tokens": 1659834,
+    "output_tokens": 438678,
+    "cost_usd": 0.3415,
+    "writers_classified": 17891
   }
 }
