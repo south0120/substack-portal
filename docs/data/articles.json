@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T02:29:15.022370+00:00",
+  "updated_at": "2026-12-17T09:56:28.555899+00:00",
   "categories": [
     "テクノロジー",
     "AI",
@@ -32020,6 +32020,39 @@
         "音楽"
       ],
       "bio": "日本の小さな町でドキュメンタリーとポッドキャスト制作をしています。Podcast&documentary",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "世界を変えたい",
+      "url": "https://hasenkuniyama.substack.com/",
+      "feed_url": "https://hasenkuniyama.substack.com/feed",
+      "categories": [
+        "その他"
+      ],
+      "bio": "話せること、話せないこと、あえて話さなかったこと、 全てここに書きます。 挑戦しなければ何事も始まらない。失敗なんて怖くない。",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "Saranoki LAB｜ヨーガ哲学で視点のコリをほどく",
+      "url": "https://saranoki.substack.com/",
+      "feed_url": "https://saranoki.substack.com/feed",
+      "categories": [
+        "その他"
+      ],
+      "bio": "主にヨーガ哲学の知恵を活用して心の仕組みを観察。凝り固まった視点をほどいて人生の健やかさを向上させるための模索と自己探求の記録。",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "More’s Substack",
+      "url": "https://moresoupplease.substack.com/",
+      "feed_url": "https://moresoupplease.substack.com/feed",
+      "categories": [
+        "その他"
+      ],
+      "bio": "My personal Substack",
       "avatar": "",
       "latest": []
     }
