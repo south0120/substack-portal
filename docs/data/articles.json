@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T02:15:23.076224+00:00",
+  "updated_at": "2026-12-19T07:57:49.048004+00:00",
   "categories": [
     "テクノロジー",
     "AI",
@@ -32053,6 +32053,17 @@
         "その他"
       ],
       "bio": "My personal Substack",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "Timothy Langley",
+      "url": "https://timothylangley479239.substack.com/",
+      "feed_url": "https://timothylangley479239.substack.com/feed",
+      "categories": [
+        "その他"
+      ],
+      "bio": "American, 40 year resident of Japan.",
       "avatar": "",
       "latest": []
     }
