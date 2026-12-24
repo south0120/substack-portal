@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T10:41:18.372868+00:00",
+  "updated_at": "2026-12-24T17:46:59.099656+00:00",
   "categories": [
     "テクノロジー",
     "AI",
@@ -32097,6 +32097,61 @@
         "その他"
       ],
       "bio": "American, 40 year resident of Japan.",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "Neko Kaburi",
+      "url": "https://nekosui.substack.com/",
+      "feed_url": "https://nekosui.substack.com/feed",
+      "categories": [
+        "その他"
+      ],
+      "bio": "Eighteen years in Tokyo and I still haven't seen most of it. I go looking for places connected to cats, and streets that caught my eye on a map — photographs of what I find, and of the cats I meet along the way.",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "佐々木俊尚",
+      "url": "https://sasakitoshinao.substack.com/",
+      "feed_url": "https://sasakitoshinao.substack.com/feed",
+      "categories": [
+        "ライフスタイル"
+      ],
+      "bio": "文筆家・情報キュレーター。ブッククラブ「フラット読書部」ナビゲーター。アベマプライム、ニッポン放送「OK Cozy up!」どにレギュラー出演中。「時間とテクノロジー」「読む力」「フラット登山」『名もなき料理」など著書多数。多拠点移動生活を15年。",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "コモンファクト 古田大輔",
+      "url": "https://daisukefuruta.substack.com/",
+      "feed_url": "https://daisukefuruta.substack.com/feed",
+      "categories": [
+        "社会・文化"
+      ],
+      "bio": "分断の時代に、事実を共有する。古田大輔が情報にまつわるあれこれを読み解くニュースレター。",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "50K｜50代会社員のAI副業実験室",
+      "url": "https://50k0ai.substack.com/",
+      "feed_url": "https://50k0ai.substack.com/feed",
+      "categories": [
+        "AI"
+      ],
+      "bio": "50代会社員のような現場常駐フリーランスが、週4時間・顔出しなしで「AIを使って月5万円の副収入を作れるか」を自ら検証する実験室。",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "A Letter from Japan",
+      "url": "https://yasbluegreen.substack.com/",
+      "feed_url": "https://yasbluegreen.substack.com/feed",
+      "categories": [
+        "その他"
+      ],
+      "bio": "Discover the beauty of Japanese seasons, traditions, and words—and see everyday life in Japan with fresh eyes.",
       "avatar": "",
       "latest": []
     }
