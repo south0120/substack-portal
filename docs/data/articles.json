@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T07:18:11.073250+00:00",
+  "updated_at": "2026-12-27T14:40:04.521364+00:00",
   "categories": [
     "テクノロジー",
     "AI",
@@ -32196,6 +32196,17 @@
         "AI"
       ],
       "bio": "曲づくりから動画の書き出しまで。AIと一緒にBGM長尺動画を作る手順と、作りながら気づいたことを届けます。",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "Through the Lens of Japanese Philosophy",
+      "url": "https://wakonyousai.substack.com/",
+      "feed_url": "https://wakonyousai.substack.com/feed",
+      "categories": [
+        "その他"
+      ],
+      "bio": "A Japanese mind in the Western world — exploring life, art, sport, and human potential through the lens of Japanese philosophy.",
       "avatar": "",
       "latest": []
     }
