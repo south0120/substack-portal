@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T00:51:54.502655+00:00",
+  "updated_at": "2026-12-27T07:18:11.073250+00:00",
   "categories": [
     "テクノロジー",
     "AI",
@@ -32185,6 +32185,17 @@
         "ライフスタイル"
       ],
       "bio": "好きな音楽や日常のあれこれ、日々感じたことを自分らしく気ままに発信しています。",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "AIとつくるBGM動画ノート",
+      "url": "https://punipen.substack.com/",
+      "feed_url": "https://punipen.substack.com/feed",
+      "categories": [
+        "AI"
+      ],
+      "bio": "曲づくりから動画の書き出しまで。AIと一緒にBGM長尺動画を作る手順と、作りながら気づいたことを届けます。",
       "avatar": "",
       "latest": []
     }
