@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T08:26:28.649113+00:00",
+  "updated_at": "2027-01-01T17:29:05.569992+00:00",
   "categories": [
     "テクノロジー",
     "AI",
@@ -32317,6 +32317,39 @@
         "その他"
       ],
       "bio": "A Newsletter of Life, Love, and Language",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "外こもり / Sotokomori",
+      "url": "https://sotokomori.substack.com/",
+      "feed_url": "https://sotokomori.substack.com/feed",
+      "categories": [
+        "その他"
+      ],
+      "bio": "市場、都市、そして私たち自身に隠された原理を求めて/Searching for the principles hidden in markets, cities, and ourselves.",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "シエスタ",
+      "url": "https://siestasubs.substack.com/",
+      "feed_url": "https://siestasubs.substack.com/feed",
+      "categories": [
+        "クリエイティブ"
+      ],
+      "bio": "人生設計と誠実な恋愛を中心に、仕事・人間関係・自分らしい生き方について考える場所です。noteで公開してきた記事を中心に、創作や出版活動についても発信します。",
+      "avatar": "",
+      "latest": []
+    },
+    {
+      "name": "H.A.R.U.｜物語再開発室",
+      "url": "https://harustorylab.substack.com/",
+      "feed_url": "https://harustorylab.substack.com/feed",
+      "categories": [
+        "テクノロジー"
+      ],
+      "bio": "昔話も、日本文化も、ちょっと変な角度から再開発。昔話×昔話の「昔話がっちゃんこ」と、日常の「なんで？」から始まるショートショートを、週１回お届けします。子どもは笑えて、大人はちょっと考える。そんな物語を。",
       "avatar": "",
       "latest": []
     }
